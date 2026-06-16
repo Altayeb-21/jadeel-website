@@ -1,0 +1,94 @@
+---
+import type { Locale } from "../i18n";
+import { path } from "../i18n";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import CTABand from "../components/CTABand.astro";
+import Icon from "../components/Icon.astro";
+import { content } from "../data/content";
+import { ui } from "../data/site";
+import { render, type CollectionEntry } from "astro:content";
+
+interface Props { entry: CollectionEntry<"articles">; locale: Locale; }
+const { entry, locale } = Astro.props;
+const c = content[locale];
+const t = ui[locale];
+const { Content } = await render(entry);
+const fmt = new Intl.DateTimeFormat(locale === "ar" ? "ar-SA" : "en-GB", { year: "numeric", month: "long", day: "numeric" });
+const backLabel = locale === "ar" ? "المعرفة والمقالات" : "Knowledge & articles";
+---
+<BaseLayout locale={locale} route="knowledge" title={`${entry.data.title} — ${locale === "ar" ? "جديل" : "Jadeel"}`} description={entry.data.description}>
+  <article class="article">
+    <header class="article-hero">
+      <div class="ph-deco" aria-hidden="true"><img src="/logo/mark-white.png" alt="" /></div>
+      <div class="container art-head-inner">
+        <a class="back-link" href={path(locale, "knowledge")}>
+          <Icon name="arrow-left" size={16} /> {backLabel}
+        </a>
+        <div class="art-meta reveal">
+          {entry.data.category && <span class="art-cat">{entry.data.category}</span>}
+          <span class="art-dot">·</span>
+          <time datetime={entry.data.date.toISOString()}>{fmt.format(entry.data.date)}</time>
+          {entry.data.readingTime && <><span class="art-dot">·</span><span class="art-rt"><Icon name="clock" size={14} />{entry.data.readingTime}</span></>}
+        </div>
+        <h1 class="display reveal">{entry.data.title}</h1>
+        <p class="body-lg art-lead reveal">{entry.data.description}</p>
+      </div>
+    </header>
+
+    <div class="container">
+      <div class="prose reveal">
+        <Content />
+      </div>
+    </div>
+  </article>
+
+  <CTABand locale={locale} title={c.home.finalCta.title} text={c.home.finalCta.text} />
+</BaseLayout>
+
+<style>
+  .article-hero {
+    position: relative; overflow: hidden; color: #e7eefa;
+    background: linear-gradient(160deg, var(--navy-800), var(--navy) 55%, var(--navy-900));
+    padding-block: clamp(40px, 7vw, 80px);
+  }
+  .article-hero::after {
+    content: ""; position: absolute; inset: 0;
+    background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.05) 1px, transparent 0);
+    background-size: 26px 26px; opacity: 0.5; pointer-events: none;
+  }
+  .art-head-inner { position: relative; z-index: 2; max-width: 800px; }
+  .ph-deco { position: absolute; z-index: 1; top: 50%; inset-inline-end: -40px; transform: translateY(-50%); width: min(360px, 38vw); opacity: 0.06; pointer-events: none; }
+  .ph-deco img { width: 100%; }
+  .back-link { display: inline-flex; align-items: center; gap: 6px; color: var(--gold); font-weight: 600; font-size: 0.9rem; margin-bottom: var(--s5); }
+  .back-link:hover { color: #fff; }
+  :global(:root[dir="ltr"]) .back-link :global(svg) { transform: scaleX(-1); }
+  .art-meta { display: flex; align-items: center; gap: 10px; color: #b9c6da; font-size: 0.88rem; margin-bottom: var(--s4); flex-wrap: wrap; }
+  .art-cat { background: rgba(190,140,58,0.18); color: var(--gold); font-weight: 700; padding: 4px 12px; border-radius: var(--r-pill); }
+  .art-rt { display: inline-flex; align-items: center; gap: 5px; }
+  .art-dot { opacity: 0.5; }
+  .article-hero h1 { color: #fff; }
+  .art-lead { margin-top: var(--s4); color: #c4d1e4; }
+
+  /* Prose / markdown body */
+  .prose { max-width: 760px; margin-inline: auto; padding-block: clamp(36px, 6vw, 64px); font-size: 1.08rem; }
+  .prose :global(h2) { font-size: 1.7rem; margin-top: var(--s7); margin-bottom: var(--s3); color: var(--navy); }
+  .prose :global(h3) { font-size: 1.3rem; margin-top: var(--s6); margin-bottom: var(--s2); color: var(--navy); }
+  .prose :global(p) { margin-bottom: var(--s4); line-height: 1.95; color: var(--ink); }
+  .prose :global(ul), .prose :global(ol) { margin: var(--s4) 0; padding-inline-start: 1.4em; display: flex; flex-direction: column; gap: 8px; }
+  .prose :global(ul) { list-style: none; padding-inline-start: 0; }
+  .prose :global(ul li) { position: relative; padding-inline-start: 1.6em; }
+  .prose :global(ul li)::before { content: ""; position: absolute; inset-inline-start: 0; top: 0.7em; width: 7px; height: 7px; background: var(--gold); transform: rotate(45deg); }
+  .prose :global(ol) { list-style: decimal; }
+  .prose :global(li) { line-height: 1.9; }
+  .prose :global(strong) { color: var(--navy); font-weight: 700; }
+  .prose :global(a) { color: var(--green-700); text-decoration: underline; text-underline-offset: 3px; }
+  .prose :global(blockquote) {
+    margin: var(--s6) 0; padding: var(--s4) var(--s5);
+    border-inline-start: 4px solid var(--gold); background: var(--gold-050);
+    border-radius: 8px; font-size: 1.15rem; color: var(--navy); font-weight: 500;
+  }
+  .prose :global(blockquote p) { margin: 0; }
+  .prose :global(code) { background: var(--cloud); padding: 2px 7px; border-radius: 5px; font-size: 0.9em; }
+  .prose :global(img) { border-radius: var(--r-card); margin: var(--s5) 0; }
+  .prose :global(hr) { border: 0; border-top: 1px solid var(--border); margin: var(--s7) 0; }
+</style>

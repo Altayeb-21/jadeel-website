@@ -1,5 +1,6 @@
 ---
 import type { Locale } from "../i18n";
+import { path } from "../i18n";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHero from "../components/PageHero.astro";
 import CTABand from "../components/CTABand.astro";
@@ -25,7 +26,7 @@ const fmt = new Intl.DateTimeFormat(locale === "ar" ? "ar-SA" : "en-GB", { year:
     <div class="container">
       <div class="grid grid-3 article-grid">
         {articles.map((a) => (
-          <article class="art-card reveal">
+          <a class="art-card reveal" href={`${path(locale, "knowledge")}/${a.id.replace(/^(ar|en)-/, "")}`}>
             <div class="art-top">
               {a.data.category && <span class="art-cat">{a.data.category}</span>}
               <span class="art-read"><Icon name="clock" size={14} />{a.data.readingTime}</span>
@@ -36,7 +37,7 @@ const fmt = new Intl.DateTimeFormat(locale === "ar" ? "ar-SA" : "en-GB", { year:
               <time datetime={a.data.date.toISOString()}>{fmt.format(a.data.date)}</time>
               <span class="art-more">{t.readMore}<Icon name="arrow-left" size={16} /></span>
             </div>
-          </article>
+          </a>
         ))}
       </div>
       {articles.length === 0 && (
